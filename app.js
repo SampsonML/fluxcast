@@ -104,7 +104,13 @@ function price(){
   const ok=rates.every(e=>Number.isFinite(e.valueAsNumber)&&e.validity.valid);
   const [actual,base]=data.energy.map(([x,y])=>Math.round(kw*(x*high+y*low)));
   const delta=base-actual;
-  $('costTitle').textContent=ok&&delta<0?'Estimated extra cost':'Estimated savings';
+  $('costTitle').textContent=(ok&&delta<0?'Extra cost':'Savings')+' · Noon to 6 pm';
+  const days=$('days').valueAsNumber,validDays=$('days').validity.valid;
+  const loss=ok&&validDays&&days>0&&delta<0;
+  $('annualTitle').textContent=loss?'Annual extra cost':'Annual savings';
+  $('annual').textContent=ok&&validDays?currency.format(Math.abs(delta)*days/100):'N/A';
+  $('annual').style.color=loss?'#ffd1ab':'';
+  $('calculation').textContent=!validDays?'Enter a whole number of days from 0 to 365.':ok?currency.format(Math.abs(delta)/100)+' × '+days+(days===1?' day':' days'):'';
   $('savings').textContent=ok?currency.format(Math.abs(delta)/100):'N/A';
   $('savings').style.color=delta<0?'#ffd1ab':'';
   $('compare').textContent=ok?'No pause: '+currency.format(base/100)+' · Selected: '+currency.format(actual/100):'Enter 1–10,000 whole kW and rates from 0 to 999¢.';
@@ -155,6 +161,6 @@ function plot(){
 chart.onpointermove=chart.onpointerdown=e=>{selected=Math.max(0,Math.min(480,Math.round((e.clientX-chart.getBoundingClientRect().left-36)*480/(chart.clientWidth-48))));plot()};
 chart.onpointerleave=chart.onblur=()=>{selected=null;plot()};
 chart.onkeydown=e=>{if(['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();selected=Math.min(480,Math.max(0,(selected??120)+(e.key==='ArrowLeft'?-5:5)));plot()}};
-rates.forEach(el=>el.oninput=price);
-inputs.forEach(el=>el.oninput=update);$('reset').onclick=()=>{[...inputs,...rates].forEach(el=>el.value=el.defaultValue);update()};
+[...rates,$('days')].forEach(el=>el.oninput=price);
+inputs.forEach(el=>el.oninput=update);$('reset').onclick=()=>{[...inputs,...rates,$('days')].forEach(el=>el.value=el.defaultValue);update()};
 landscape();motion();update();window.addEventListener('resize',()=>{landscape();plot()});

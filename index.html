@@ -49,9 +49,10 @@
 </div></div>
 <section class="cost" aria-labelledby="costTitle">
 <div class="bill" aria-live="polite">
-<div class="mono">Electricity estimate · Noon to 6 pm</div>
-<h3 id="costTitle">Estimated savings</h3><strong id="savings"></strong>
+<div class="mono">Electricity estimate</div>
+<h3 id="costTitle">Savings · Noon to 6 pm</h3><strong id="savings"></strong>
 <div id="compare"></div><p id="constraint"></p>
+<div class="annual"><h3 id="annualTitle">Annual savings</h3><strong id="annual"></strong><p id="calculation"></p></div>
 <p class="estimate-note">These costs and savings are synthetic estimates from a simulated cold room, not measured results from a real facility.</p></div>
 <div class="rates">
 <h3>Electricity assumptions</h3>
@@ -59,14 +60,16 @@
 <label>Rated power <span>kW</span><input id="kw" type="number" min="1" max="10000" value="250" step="1"></label>
 <label>Noon–1 pm <span>¢/kWh</span><input id="high" type="number" min="0" max="999" value="32" step="any"></label>
 <label>1–6 pm <span>¢/kWh</span><input id="low" type="number" min="0" max="999" value="9" step="any"></label>
+<label>Comparable days per year <span>0–365</span><input id="days" type="number" min="0" max="365" step="1" value="100" required></label>
 </div>
+<p class="assumption">Count only days with similar rates, cooling demand and pause duration. The annual estimate repeats this afternoon’s result for each of those days.</p>
 <p>Illustrative rates in US cents. Includes recovery cooling, not demand charges or product losses.</p>
 </div></section>
 <p id="result"></p>
 <details><summary>How the simulation works</summary>
 <p>The virtual room exchanges heat with the outdoors and a colder mass of stored goods. A thermostat turns the compressor on at −18°C and off at −20°C, except during the pause. Inventory changes heat capacity. Power changes the rate of heat removal. The gray line runs the same room without a pause.</p>
 <p>For each setting, the twin fits a simpler one-state heat balance to the previous 12 simulated hours by least squares. It estimates heat leakage, cooling strength and a constant heat input. From noon onward it rolls forward on its own temperature and thermostat state, without seeing new readings. Mean absolute error (MAE) compares its forecast with the simulated air sensor from noon to 6 pm.</p>
-<p>For both schedules, each running minute uses rated power × compressor power fraction ÷ 60 kWh. We charge that energy at the selected hourly rate. At 6 pm we value any remaining heat or excess cooling relative to noon at the later rate, using the model’s air and inventory heat capacities and constant cooling efficiency. This adjustment avoids crediting a schedule simply for ending warmer. Dollar amounts are per simulated afternoon, not a utility bill or annual projection.</p>
+<p>For both schedules, each running minute uses rated power × compressor power fraction ÷ 60 kWh. We charge that energy at the selected hourly rate. At 6 pm we value any remaining heat or excess cooling relative to noon at the later rate, using the model’s air and inventory heat capacities and constant cooling efficiency. This adjustment avoids crediting a schedule simply for ending warmer. Annual estimates multiply the displayed afternoon difference by the selected day count, without modeling seasonal variation.</p>
 <p>The −15°C line is an illustrative air-temperature threshold, not a food safety limit. The model uses synthetic coefficients, not field data. It does not establish safe operating times, equipment performance or savings.</p></details>
 </div></section>
 <section class="wrap research" id="research">
