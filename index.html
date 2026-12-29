@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FluxCast | Digital twins for physical systems</title>
+<meta name="description" content="An independent scientific machine learning project exploring how to learn digital twins from sensor data. Experiment with a simulated cold room.">
+<link rel="icon" href="mark.svg">
+<link rel="stylesheet" href="styles.css">
+<script src="app.js" defer></script>
+</head>
+<body id="top">
+<header><div class="wrap bar">
+<a class="brand" href="#top"><img src="mark.svg" width="42" height="38" alt="">FluxCast</a>
+<nav aria-label="Main"><a href="#demo">Interactive demo</a><a href="#research">Research</a><a class="outline" href="https://github.com/SampsonML/fluxcast">GitHub <span>↗</span></a></nav>
+</div></header>
+<main>
+<section class="wrap hero">
+<div class="intro">
+<div class="kicker"><i></i> Scientific machine learning</div>
+<h1>Digital twins for<br><em>physical systems.</em></h1>
+<p>FluxCast explores how machines can learn the physics of real equipment from sensor data, then predict what happens when we change how it runs.</p>
+<div class="actions"><a class="primary" href="#demo">Try the simulation <span>↓</span></a><a class="textlink" href="#research">Our approach <span>↘</span></a></div>
+</div>
+<figure><canvas id="field" aria-label="Illustration of a teal response surface with a sampled orange trajectory"></canvas>
+<figcaption><span>Fig. 01 &nbsp; / &nbsp; Response surface</span><button id="motion" aria-label="Pause illustration" title="Pause illustration">Ⅱ</button></figcaption>
+</figure></section>
+<section id="demo"><div class="wrap">
+<div class="kicker"><i></i> Interactive experiment &nbsp; / &nbsp; 01</div>
+<h2>How long can a freezer coast?</h2>
+<p class="lead">Pause cooling at noon and watch the room warm up. Compare the simulated sensor readings with a digital twin fitted to earlier data.</p>
+<div class="lab">
+<div class="controls">
+<div class="row"><h3>Cold room</h3><button id="reset">↺ &nbsp;Reset</button></div>
+<label for="pause">Cooling pause <output id="pauseVal"></output></label><input id="pause" type="range" min="0" max="180" step="15" value="75">
+<div class="ends"><span>0 min</span><span>180 min</span></div>
+<label for="ambient">Outside temperature <output id="ambientVal"></output></label><input id="ambient" type="range" min="10" max="40" value="28">
+<div class="ends"><span>10°C</span><span>40°C</span></div>
+<label for="power">Compressor power <output id="powerVal"></output></label><input id="power" type="range" min="40" max="100" step="5" value="85">
+<div class="ends"><span>40%</span><span>100%</span></div>
+<label for="load">Inventory load <output id="loadVal"></output></label><input id="load" type="range" min="10" max="100" step="5" value="65">
+<div class="ends"><span>10%</span><span>100%</span></div>
+</div>
+<div class="plot">
+<div class="row"><h3>Room temperature</h3><div class="mono">Synthetic data</div></div>
+<div class="legend"><span>Sensor</span><span>Twin</span><span>No pause</span></div>
+<div class="chart"><canvas id="chart" tabindex="0" aria-label="Temperature over time. Use left and right arrow keys or point at the graph for individual readings."></canvas><div id="tip" hidden></div></div>
+<div class="metrics" aria-live="polite"><div>Peak air temp.<strong id="peak"></strong></div><div>Above −15°C<strong id="above"></strong></div><div>Twin error <small>(MAE)</small><strong id="error"></strong></div></div>
+</div></div>
+<section class="cost" aria-labelledby="costTitle">
+<div class="bill" aria-live="polite">
+<div class="mono">Electricity estimate · Noon to 6 pm</div>
+<h3 id="costTitle">Estimated savings</h3><strong id="savings"></strong>
+<div id="compare"></div><p id="constraint"></p></div>
+<div class="rates">
+<h3>Electricity assumptions</h3>
+<div class="fields">
+<label>Rated power <span>kW</span><input id="kw" type="number" min="1" max="10000" value="250" step="1"></label>
+<label>Noon–1 pm <span>¢/kWh</span><input id="high" type="number" min="0" max="999" value="32" step="any"></label>
+<label>1–6 pm <span>¢/kWh</span><input id="low" type="number" min="0" max="999" value="9" step="any"></label>
+</div>
+<p>Illustrative rates in US cents. Includes recovery cooling, not demand charges or product losses.</p>
+</div></section>
+<p id="result"></p>
+<details><summary>How the simulation works</summary>
+<p>The virtual room exchanges heat with the outdoors and a colder mass of stored goods. A thermostat turns the compressor on at −18°C and off at −20°C, except during the pause. Inventory changes heat capacity. Power changes the rate of heat removal. The gray line runs the same room without a pause.</p>
+<p>For each setting, the twin fits a simpler one-state heat balance to the previous 12 simulated hours by least squares. It estimates heat leakage, cooling strength and a constant heat input. From noon onward it rolls forward on its own temperature and thermostat state, without seeing new readings. Mean absolute error (MAE) compares its forecast with the simulated air sensor from noon to 6 pm.</p>
+<p>For both schedules, each running minute uses rated power × compressor power fraction ÷ 60 kWh. We charge that energy at the selected hourly rate. At 6 pm we value any remaining heat or excess cooling relative to noon at the later rate, using the model’s air and inventory heat capacities and constant cooling efficiency. This adjustment avoids crediting a schedule simply for ending warmer. Dollar amounts are per simulated afternoon, not a utility bill or annual projection.</p>
+<p>The −15°C line is an illustrative air-temperature threshold, not a food safety limit. The model uses synthetic coefficients, not field data. It does not establish safe operating times, equipment performance or savings.</p></details>
+</div></section>
+<section class="wrap research" id="research">
+<div class="kicker"><i></i> Research approach</div>
+<h2>From observations to decisions</h2>
+<div class="cols">
+<article><b>01 / Predict</b><h3>Learn the dynamics</h3><p>Combine physical laws with sensor histories to estimate how a system evolves. Test whether a model learned at one site can adapt to a second with less engineering work.</p></article>
+<article><b>02 / Interpret</b><h3>Expose uncertainty</h3><p>Different explanations can fit the same data. Identify where they disagree and which extra measurement could tell them apart.</p></article>
+<article><b>03 / Control</b><h3>Test a change</h3><p>Withhold entire operating events, then test predictions of warming and recovery. Leave equipment decisions with the operator when evidence is limited.</p></article>
+</div>
+<div class="reading">Background reading &nbsp; / &nbsp; <a href="https://arxiv.org/abs/2508.21484">Discovering digital twins ↗</a> &nbsp; · &nbsp; <a href="https://arxiv.org/abs/2306.07772">Freezer dynamics ↗</a></div>
+</section></main>
+<footer><div class="wrap bar"><a class="brand" href="#top"><img src="mark.svg" width="35" alt="">FluxCast</a><p>Independent research by <a href="https://www.mattwiemann.com">Matt Wiemann ↗</a></p><a href="#top">Back to top ↑</a></div></footer>
+</body></html>
