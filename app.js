@@ -170,24 +170,4 @@ chart.onkeydown=e=>{if(['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefa
 [...rates,$('days')].forEach(el=>el.oninput=price);
 inputs.forEach(el=>el.oninput=update);$('reset').onclick=()=>{[...inputs,...rates,$('days')].forEach(el=>el.value=el.defaultValue);update()};
 landscape();motion();update();window.addEventListener('resize',()=>{landscape();plot()});
-
-const industrialInputs=['facility','sites','tariff','gain','fee','setup'].map($);
-const dollars=new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',minimumFractionDigits:0,maximumFractionDigits:2});
-function industrial(){
-  const [kw,count,cents,gain,fee,setup]=industrialInputs.map(el=>el.valueAsNumber);
-  const invalid=industrialInputs.find(el=>!el.validity.valid);
-  const spend=kw*8760*cents/100*count,gross=spend*gain/100,fees=fee*count,install=setup*count;
-  const net=gross-fees;
-  $('scope').textContent=invalid?'Check assumptions':count+' '+(count===1?'facility':'facilities')+' · USD';
-  for(const [id,value] of Object.entries({net,spend,gross,fees,install,first:net-install,five:5*net-install})){
-    $(id).textContent=invalid?'N/A':dollars.format(Math.abs(value)<.005?0:value);
-    $(id).style.color=!invalid&&value<-.00499?'#ffd1ab':'';
-  }
-  const threshold=fees/spend*100;
-  $('breakeven').textContent=invalid?invalid.labels[0].firstChild.textContent.trim()+': '+invalid.validationMessage:
-    !fees?'No subscription to cover.':!spend||fees>spend?'Even eliminating all electricity use would not cover the subscription.':
-    'Subscription break-even: '+(threshold<.01?'under 0.01':threshold.toFixed(2))+'% lower energy use.';
-}
-industrialInputs.forEach(el=>el.oninput=industrial);
-$('resetIndustrial').onclick=()=>{industrialInputs.forEach(el=>el.value=el.defaultValue);industrial()};
-industrial();
+$('demoNotice').hidden=true;

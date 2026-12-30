@@ -88,3 +88,4 @@ footer{border-top:1px solid var(--line);padding:28px 0}footer .brand{font-size:2
 @media(min-width:760px) and (max-width:920px){.portfolio .fields{gap:0 12px}.portfolio label span{font-size:11px}#breakdown{font-size:13px}#industrial{padding-top:36px}}
 @media(max-width:660px){nav a:first-child,nav .outline{display:none}nav{gap:12px;font-size:13px}.portfolio .fields{gap:0 12px}}
 @media(max-width:400px){nav a[href="#research"]{display:none}.portfolio .fields{grid-template-columns:1fr}}
+.fields input[type=number]{color:#102e30;-webkit-text-fill-color:currentColor;opacity:1}

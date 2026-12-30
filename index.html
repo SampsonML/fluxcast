@@ -6,8 +6,8 @@
 <title>FluxCast | Digital twins for physical systems</title>
 <meta name="description" content="An independent scientific machine learning project exploring how to learn digital twins from sensor data. Experiment with a simulated cold room.">
 <link rel="icon" href="mark.svg">
-<link rel="stylesheet" href="styles.css">
-<script src="app.js" defer></script>
+<link rel="stylesheet" href="styles.css?v=industrial-2">
+<script src="app.js?v=industrial-2" defer></script>
 </head>
 <body id="top">
 <header><div class="wrap bar">
@@ -50,15 +50,16 @@
 <section class="cost" aria-labelledby="costTitle">
 <div class="bill" aria-live="polite">
 <div class="mono">Electricity estimate</div>
-<h3 id="costTitle">Savings · Noon to 6 pm</h3><strong id="savings"></strong>
-<div id="compare"></div><p id="constraint"></p>
-<div class="annual"><h3 id="annualTitle">Annual savings</h3><strong id="annual"></strong><p id="calculation"></p></div>
+<h3 id="costTitle">Savings · Noon to 6 pm</h3><strong id="savings">$20.05</strong>
+<div id="compare">No pause: $64.45 · Selected: $44.40</div><p id="constraint"></p>
+<div class="annual"><h3 id="annualTitle">Annual savings</h3><strong id="annual">$2,005.00</strong><p id="calculation">$20.05 × 100 days</p></div>
+<p id="demoNotice" class="estimate-note">Default example. Live simulation has not loaded.</p>
 <table id="sensitivity" aria-label="Annual cost sensitivity by number of comparable days">
 <thead><tr><th scope="col">Days per year</th><th scope="col" id="scenarioTitle">Annual savings</th></tr></thead>
 <tbody>
-<tr><th scope="row">50</th><td id="scenario50"></td></tr>
-<tr><th scope="row">100</th><td id="scenario100"></td></tr>
-<tr><th scope="row">200</th><td id="scenario200"></td></tr>
+<tr><th scope="row">50</th><td id="scenario50">$1,002.50</td></tr>
+<tr><th scope="row">100</th><td id="scenario100">$2,005.00</td></tr>
+<tr><th scope="row">200</th><td id="scenario200">$4,010.00</td></tr>
 </tbody></table>
 <p class="estimate-note">These costs and savings are synthetic estimates from a simulated cold room, not measured results from a real facility.</p></div>
 <div class="rates">
@@ -97,19 +98,47 @@
 <p>Use average power across the entire year, including idle periods, not the equipment’s rated capacity. All prices and efficiency gains are examples, not quotes or measured performance.</p>
 </div>
 <div class="bill" aria-live="polite">
-<div class="mono" id="scope"></div>
+<div class="mono" id="scope">1 facility · USD</div>
 <h3>Annual net savings after subscription</h3>
-<strong id="net"></strong>
+<strong id="net">$96,144</strong>
 <dl id="breakdown">
-<div><dt>Annual electricity cost</dt><dd id="spend"></dd></div>
-<div><dt>Gross annual savings</dt><dd id="gross"></dd></div>
-<div><dt>Annual subscriptions</dt><dd id="fees"></dd></div>
-<div><dt>One-time setup</dt><dd id="install"></dd></div>
-<div><dt>First-year net savings</dt><dd id="first"></dd></div>
-<div><dt>Five-year net savings</dt><dd id="five"></dd></div>
+<div><dt>Annual electricity cost</dt><dd id="spend">$1,576,800</dd></div>
+<div><dt>Gross annual savings</dt><dd id="gross">$126,144</dd></div>
+<div><dt>Annual subscriptions</dt><dd id="fees">$30,000</dd></div>
+<div><dt>One-time setup</dt><dd id="install">$10,000</dd></div>
+<div><dt>First-year net savings</dt><dd id="first">$86,144</dd></div>
+<div><dt>Five-year net savings</dt><dd id="five">$470,720</dd></div>
 </dl>
-<p id="breakeven"></p>
+<p id="breakeven">Subscription break-even: 1.90% lower energy use.</p>
+<p class="estimate-note" id="staticNotice">Example values only. Enable JavaScript for live calculations.</p>
 </div></div>
+<script>
+(()=>{
+const $=id=>document.getElementById(id);
+const industrialInputs=['facility','sites','tariff','gain','fee','setup'].map($);
+const dollars=new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',minimumFractionDigits:0,maximumFractionDigits:2});
+function industrial(){
+  const [kw,count,cents,gain,fee,setup]=industrialInputs.map(el=>el.valueAsNumber);
+  const invalid=industrialInputs.find(el=>!el.validity.valid);
+  const spend=kw*8760*cents/100*count,gross=spend*gain/100,fees=fee*count,install=setup*count;
+  const net=gross-fees;
+  $('scope').textContent=invalid?'Check assumptions':count+' '+(count===1?'facility':'facilities')+' · USD';
+  for(const [id,value] of Object.entries({net,spend,gross,fees,install,first:net-install,five:5*net-install})){
+    $(id).textContent=invalid?'N/A':dollars.format(Math.abs(value)<.005?0:value);
+    $(id).style.color=!invalid&&value<-.00499?'#ffd1ab':'';
+  }
+  const threshold=fees/spend*100;
+  $('breakeven').textContent=invalid?invalid.labels[0].firstChild.textContent.trim()+': '+invalid.validationMessage:
+    !fees?'No subscription to cover.':!spend||fees>spend?'Even eliminating all electricity use would not cover the subscription.':
+    'Subscription break-even: '+(threshold<.01?'under 0.01':threshold.toFixed(2))+'% lower energy use.';
+}
+industrialInputs.forEach(el=>el.oninput=industrial);
+$('resetIndustrial').onclick=()=>{industrialInputs.forEach(el=>el.value=el.defaultValue);industrial()};
+industrial();
+$('staticNotice').hidden=true;
+window.addEventListener('pageshow',industrial);
+})();
+</script>
 <details><summary>How industrial savings are calculated</summary>
 <p>Annual electricity cost = average refrigeration load in kW × 8,760 hours × price in dollars per kWh × site count. Gross savings equal that cost times the assumed energy reduction. Annual net savings subtract the subscription for every site. The first- and five-year totals deduct setup once, with prices and usage held constant.</p>
 <p>Break-even is the efficiency gain needed to cover recurring subscriptions only. Negative savings mean added costs. This estimate excludes demand charges, incentives, financing, taxes and changes in maintenance or production. Do not add it to the cold-room estimate.</p></details>
