@@ -110,6 +110,12 @@ function price(){
   $('annualTitle').textContent=loss?'Annual extra cost':'Annual savings';
   $('annual').textContent=ok&&validDays?currency.format(Math.abs(delta)*days/100):'N/A';
   $('annual').style.color=loss?'#ffd1ab':'';
+  $('scenarioTitle').textContent=ok&&delta<0?'Annual extra cost':'Annual savings';
+  for(const count of [50,100,200]){
+    const cell=$('scenario'+count);
+    cell.textContent=ok?currency.format(Math.abs(delta)*count/100):'N/A';
+    cell.parentElement.classList.toggle('selected',ok&&validDays&&days===count);
+  }
   $('calculation').textContent=!validDays?'Enter a whole number of days from 0 to 365.':ok?currency.format(Math.abs(delta)/100)+' × '+days+(days===1?' day':' days'):'';
   $('savings').textContent=ok?currency.format(Math.abs(delta)/100):'N/A';
   $('savings').style.color=delta<0?'#ffd1ab':'';

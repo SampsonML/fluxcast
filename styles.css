@@ -67,3 +67,9 @@ footer{border-top:1px solid var(--line);padding:28px 0}footer .brand{font-size:2
 .bill #calculation{color:#d9ede7}
 .fields{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:0}
 .assumption{margin:18px 0 12px}
+#sensitivity{margin-top:16px;width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
+#sensitivity th,#sensitivity td{text-align:left;padding:6px 8px;border-bottom:1px solid #ffffff35;font-weight:400}
+#sensitivity thead th{color:#d9ede7;font-size:13px}
+#sensitivity tr>:last-child{text-align:right}
+#sensitivity .selected{background:#ffffff15;box-shadow:inset 3px 0 #b9ded3}
+#sensitivity .selected>*{font-weight:650}
