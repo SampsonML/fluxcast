@@ -12,7 +12,7 @@
 <body id="top">
 <header><div class="wrap bar">
 <a class="brand" href="#top"><img src="mark.svg" width="42" height="38" alt="">FluxCast</a>
-<nav aria-label="Main"><a href="#demo">Interactive demo</a><a href="#research">Research</a><a class="outline" href="https://github.com/SampsonML/fluxcast">GitHub <span>↗</span></a></nav>
+<nav aria-label="Main"><a href="#demo">Interactive demo</a><a href="#industrial">Savings calculator</a><a href="#research">Research</a><a class="outline" href="https://github.com/SampsonML/fluxcast">GitHub <span>↗</span></a></nav>
 </div></header>
 <main>
 <section class="wrap hero">
@@ -79,6 +79,41 @@
 <p>For both schedules, each running minute uses rated power × compressor power fraction ÷ 60 kWh. We charge that energy at the selected hourly rate. At 6 pm we value any remaining heat or excess cooling relative to noon at the later rate, using the model’s air and inventory heat capacities and constant cooling efficiency. This adjustment avoids crediting a schedule simply for ending warmer. Annual estimates multiply the displayed afternoon difference by the selected day count, without modeling seasonal variation.</p>
 <p>The −15°C line is an illustrative air-temperature threshold, not a food safety limit. The model uses synthetic coefficients, not field data. It does not establish safe operating times, equipment performance or savings.</p></details>
 </div></section>
+<section class="wrap research" id="industrial">
+<div class="kicker"><i></i> Industrial planning &nbsp; / &nbsp; 02</div>
+<h2>Industrial savings calculator</h2>
+<p class="lead">What efficiency gain would cover a subscription? Model one facility or a portfolio of similar sites. This scenario uses your assumptions, not the cold-room simulation.</p>
+<div class="cost portfolio">
+<div class="rates">
+<div class="row"><h3>Facility assumptions</h3><button id="resetIndustrial" type="button">↺ &nbsp;Reset</button></div>
+<div class="fields">
+<label>Facility size <span>Average refrigeration load · kW</span><input id="facility" type="number" min="1" max="100000" step="any" value="1500" required></label>
+<label>Number of facilities <span>Identical sites · 1–100</span><input id="sites" type="number" min="1" max="100" step="1" value="1" required></label>
+<label>Electricity price <span>US cents per kWh</span><input id="tariff" type="number" min="0" max="999" step="any" value="12" required></label>
+<label>Efficiency gain <span>Assumed energy reduction · %</span><input id="gain" type="number" min="0" max="100" step="any" value="8" required></label>
+<label>Annual subscription <span>USD per site per year</span><input id="fee" type="number" min="0" max="100000000" step="any" value="30000" required></label>
+<label>One-time setup <span>USD per site</span><input id="setup" type="number" min="0" max="100000000" step="any" value="10000" required></label>
+</div>
+<p>Use average power across the entire year, including idle periods, not the equipment’s rated capacity. All prices and efficiency gains are examples, not quotes or measured performance.</p>
+</div>
+<div class="bill" aria-live="polite">
+<div class="mono" id="scope"></div>
+<h3>Annual net savings after subscription</h3>
+<strong id="net"></strong>
+<dl id="breakdown">
+<div><dt>Annual electricity cost</dt><dd id="spend"></dd></div>
+<div><dt>Gross annual savings</dt><dd id="gross"></dd></div>
+<div><dt>Annual subscriptions</dt><dd id="fees"></dd></div>
+<div><dt>One-time setup</dt><dd id="install"></dd></div>
+<div><dt>First-year net savings</dt><dd id="first"></dd></div>
+<div><dt>Five-year net savings</dt><dd id="five"></dd></div>
+</dl>
+<p id="breakeven"></p>
+</div></div>
+<details><summary>How industrial savings are calculated</summary>
+<p>Annual electricity cost = average refrigeration load in kW × 8,760 hours × price in dollars per kWh × site count. Gross savings equal that cost times the assumed energy reduction. Annual net savings subtract the subscription for every site. The first- and five-year totals deduct setup once, with prices and usage held constant.</p>
+<p>Break-even is the efficiency gain needed to cover recurring subscriptions only. Negative savings mean added costs. This estimate excludes demand charges, incentives, financing, taxes and changes in maintenance or production. Do not add it to the cold-room estimate.</p></details>
+</section>
 <section class="wrap research" id="research">
 <div class="kicker"><i></i> Research approach</div>
 <h2>From observations to decisions</h2>
